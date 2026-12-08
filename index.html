@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anderstalige nieuwkomer – controle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-stone-50 text-slate-900 font-sans">
+    <main class="max-w-3xl mx-auto px-6 py-12 space-y-10">
+      <header class="space-y-2">
+        <h1 class="text-2xl font-semibold">Anderstalige nieuwkomer</h1>
+        <p class="text-slate-600 text-sm">
+          Controleer of een leerling volgens de schooldefinitie (Ieder Kind Taalheld) en/of de CLB-definitie als anderstalige nieuwkomer geldt.
+        </p>
+      </header>
+
+      <form id="form" class="space-y-6 bg-white rounded-lg border border-stone-200 p-6">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="block text-sm">
+            <span>Geboortedatum</span>
+            <div class="mt-1 flex gap-2">
+              <input id="geboorte" type="text" inputmode="numeric" placeholder="dd/mm/jjjj" class="w-full rounded border border-stone-300 px-3 py-2" />
+              <button type="button" data-picker="geboorte" aria-label="Kies een datum" class="rounded border border-stone-300 px-3">📅</button>
+              <input id="geboorte-picker" type="date" tabindex="-1" class="sr-only" />
+            </div>
+          </div>
+          <div class="block text-sm">
+            <span>In België sinds</span>
+            <div class="mt-1 flex gap-2">
+              <input id="belgie" type="text" inputmode="numeric" placeholder="dd/mm/jjjj" class="w-full rounded border border-stone-300 px-3 py-2" />
+              <button type="button" data-picker="belgie" aria-label="Kies een datum" class="rounded border border-stone-300 px-3">📅</button>
+              <input id="belgie-picker" type="date" tabindex="-1" class="sr-only" />
+            </div>
+          </div>
+          <div class="block text-sm">
+            <span>Ingeschreven in Vlaamse school sinds</span>
+            <div class="mt-1 flex gap-2">
+              <input id="school" type="text" inputmode="numeric" placeholder="dd/mm/jjjj" class="w-full rounded border border-stone-300 px-3 py-2" />
+              <button type="button" data-picker="school" aria-label="Kies een datum" class="rounded border border-stone-300 px-3">📅</button>
+              <input id="school-picker" type="date" tabindex="-1" class="sr-only" />
+            </div>
+          </div>
+        </div>
+
+        <fieldset class="space-y-2 text-sm">
+          <label class="flex items-center gap-2"><input id="thuistaal" type="checkbox" /> Thuistaal is niet Nederlands</label>
+          <label class="flex items-center gap-2"><input id="taal" type="checkbox" /> Beheerst de onderwijstaal onvoldoende</label>
+          <label class="flex items-center gap-2"><input id="opvang" type="checkbox" /> Verblijft in een opvang- of asielcentrum</label>
+        </fieldset>
+      </form>
+
+      <section id="meldingen" class="text-sm"></section>
+      <section id="resultaat" class="grid gap-6 sm:grid-cols-2"></section>
+
+
+    </main>
+
+    <script>
+      // --- logica (puur, zonder DOM) ---
+
+      const LABELS = {
+        geboorte: "Geboortedatum",
+        belgie: "In België sinds",
+        school: "Ingeschreven in Vlaamse school sinds",
+      };
+
+      function toDate(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function toIso(d) {
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${d.getFullYear()}-${mm}-${dd}`;
+      }
+
+      function addMonths(d, n) {
+        return new Date(d.getFullYear(), d.getMonth() + n, d.getDate());
+      }
+
+      // Volledige levensjaren van `van` tot `tot`.
+      function volledigeJaren(van, tot) {
+        let jaren = tot.getFullYear() - van.getFullYear();
+        const voorVerjaardag =
+          tot.getMonth() < van.getMonth() ||
+          (tot.getMonth() === van.getMonth() && tot.getDate() < van.getDate());
+        if (voorVerjaardag) jaren--;
+        return jaren;
+      }
+
+      // Schooljaar loopt september tot juni; het startjaar is het jaar waarin september valt.
+      function startSchooljaar(d) {
+        return d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
+      }
+
+      function evaluate(v) {
+        const missing = Object.keys(LABELS).filter((k) => !v[k]).map((k) => LABELS[k]);
+        if (missing.length) return { missing };
+
+        const d = {
+          peildatum: toDate(v.peildatum),
+          geboorte: toDate(v.geboorte),
+          belgie: toDate(v.belgie),
+          school: toDate(v.school),
+        };
+
+        const vandaag = new Date();
+        vandaag.setHours(0, 0, 0, 0);
+        const errors = [];
+        for (const k of ["geboorte", "belgie", "school"]) {
+          if (d[k] > vandaag) errors.push(`${LABELS[k]} ligt in de toekomst.`);
+        }
+        if (d.belgie < d.geboorte) errors.push("“In België sinds” ligt voor de geboortedatum.");
+        if (d.school < d.geboorte) errors.push("“Ingeschreven sinds” ligt voor de geboortedatum.");
+        if (d.school < d.belgie) errors.push("“Ingeschreven sinds” ligt voor “In België sinds”.");
+        if (errors.length) return { errors };
+
+        const p = d.peildatum;
+        const leeftijd = volledigeJaren(d.geboorte, p);
+        const start = startSchooljaar(p);
+        // 1 januari van het jaar waarin het lopende schooljaar eindigt
+        const eindJaar = start + 1;
+        // Eerste schooldag van februari benaderd als 1 februari
+        const ingeschrevenOp = (feb) => d.school <= feb;
+        const nietIngeschrevenInVorigeJaren =
+          !ingeschrevenOp(new Date(start, 1, 1)) || !ingeschrevenOp(new Date(start - 1, 1, 1));
+
+        const schoolCriteria = [
+          {
+            label: "7 jaar of ouder op 1 januari van het jaar waarin het lopende schooljaar eindigt",
+            ok: volledigeJaren(d.geboorte, new Date(eindJaar, 0, 1)) >= 7,
+          },
+          { label: "Thuistaal is niet Nederlands", ok: v.thuistaal },
+          {
+            label: "Niet ingeschreven in een Vlaamse school op 1 februari van één van de twee vorige schooljaren",
+            ok: nietIngeschrevenInVorigeJaren,
+          },
+          { label: "Beheerst de onderwijstaal onvoldoende", ok: v.taal },
+        ];
+
+        const clbCriteria = [
+          { label: "Thuistaal is niet Nederlands", ok: v.thuistaal },
+          { label: "Beheerst de onderwijstaal onvoldoende", ok: v.taal },
+          { label: "Minder dan 1 jaar in België", ok: p < addMonths(d.belgie, 12) },
+          { label: "Minder dan 9 maanden ingeschreven in een Vlaamse school", ok: p < addMonths(d.school, 9) },
+          { label: "Jonger dan 18 jaar", ok: leeftijd < 18 },
+        ];
+
+        const asielJonger18 = v.opvang && leeftijd < 18;
+
+        // Laatste dag waarop de leerling nog voldoet (inclusief).
+        const dagen = (datum, n) => new Date(datum.getFullYear(), datum.getMonth(), datum.getDate() + n);
+        const laatsteDagVoor18 = dagen(
+          new Date(d.geboorte.getFullYear() + 18, d.geboorte.getMonth(), d.geboorte.getDate()),
+          -1
+        );
+        // Het Feb-criterium vervalt in het schooljaar na de eerste 1 februari die op of na de inschrijving valt.
+        let eersteFeb = new Date(d.school.getFullYear(), 1, 1);
+        if (eersteFeb < d.school) eersteFeb = new Date(d.school.getFullYear() + 1, 1, 1);
+        const schoolTot = new Date(eersteFeb.getFullYear() + 1, 7, 31);
+        const clbTijdgebonden = [
+          dagen(addMonths(d.belgie, 12), -1),
+          dagen(addMonths(d.school, 9), -1),
+          laatsteDagVoor18,
+        ];
+        const clbTot = asielJonger18
+          ? laatsteDagVoor18
+          : new Date(Math.min(...clbTijdgebonden));
+
+        return {
+          school: { ank: schoolCriteria.every((c) => c.ok), criteria: schoolCriteria, tot: schoolTot },
+          clb: {
+            ank: asielJonger18 || clbCriteria.every((c) => c.ok),
+            criteria: clbCriteria,
+            asielJonger18,
+            tot: clbTot,
+          },
+          opvang: v.opvang,
+          leeftijd,
+        };
+      }
+
+      // --- interface ---
+
+      const $ = (id) => document.getElementById(id);
+
+      const DATUMS = ["geboorte", "belgie", "school"];
+
+      function nlNaarIso(tekst) {
+        const m = tekst.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (!m) return null;
+        const [dd, mm, yyyy] = [Number(m[1]), Number(m[2]), Number(m[3])];
+        const d = new Date(yyyy, mm - 1, dd);
+        if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return null;
+        return toIso(d);
+      }
+
+      function isoNaarNl(iso) {
+        const [y, m, d] = iso.split("-");
+        return `${d}/${m}/${y}`;
+      }
+
+      function lees() {
+        const v = {
+          peildatum: toIso(new Date()),
+          thuistaal: $("thuistaal").checked,
+          taal: $("taal").checked,
+          opvang: $("opvang").checked,
+          ongeldig: [],
+        };
+        for (const k of DATUMS) {
+          const tekst = $(k).value.trim();
+          const iso = tekst ? nlNaarIso(tekst) : null;
+          if (tekst && !iso) v.ongeldig.push(LABELS[k]);
+          v[k] = iso || "";
+        }
+        return v;
+      }
+
+      // Zoekt terug vanaf de peildatum naar de laatste dag waarop de definitie gold.
+      // Niet verder dan de datum van inschrijving in de Vlaamse school.
+      function laatstGeldig(v, definitie) {
+        const ondergrens = toDate(v.school);
+        for (let p = toDate(v.peildatum); p >= ondergrens; p = new Date(p.getFullYear(), p.getMonth(), p.getDate() - 1)) {
+          if (evaluate({ ...v, peildatum: toIso(p) })[definitie].ank) return toIso(p);
+        }
+        return null;
+      }
+
+      function kaart(titel, subtitel, ank, tot, laatst, criteria, melding) {
+        const kleur = ank ? "text-emerald-700" : "text-slate-700";
+        const tekst = ank ? "Anderstalige nieuwkomer" : "Geen anderstalige nieuwkomer";
+        const geldigTot = ank
+          ? `<footer class="bg-emerald-50 border-t border-emerald-200 px-6 py-3 flex items-baseline justify-between">
+              <span class="text-xs uppercase tracking-wide text-emerald-800">Geldig tot</span>
+              <span class="text-lg font-semibold text-emerald-900">${isoNaarNl(toIso(tot))}</span>
+            </footer>`
+          : `<footer class="bg-stone-100 border-t border-stone-200 px-6 py-3 flex items-baseline justify-between">
+              <span class="text-xs uppercase tracking-wide text-slate-600">${laatst ? "Laatst geldig op" : "Nooit geldig geweest"}</span>
+              ${laatst ? `<span class="text-lg font-semibold text-slate-800">${isoNaarNl(laatst)}</span>` : ""}
+            </footer>`;
+        const items = criteria
+          .map((c) => `<li class="flex gap-2"><span>${c.ok ? "✔" : "✘"}</span><span>${c.label}</span></li>`)
+          .join("");
+        return `
+          <article class="bg-white rounded-lg border border-stone-200 overflow-hidden">
+            <div class="p-6 space-y-4">
+              <header class="space-y-1">
+                <h2 class="text-xl font-semibold text-slate-900">${titel}</h2>
+                <p class="text-sm text-slate-500">${subtitel}</p>
+              </header>
+              <div class="border-t border-stone-200 pt-4 space-y-3">
+                <p class="text-lg font-semibold ${kleur}">${tekst}</p>
+                <ul class="space-y-2 text-sm">${items}</ul>
+                ${melding ? `<p class="text-xs text-slate-500">${melding}</p>` : ""}
+              </div>
+            </div>
+            ${geldigTot}
+          </article>`;
+      }
+
+      function toon() {
+        const v = lees();
+        const meldingen = $("meldingen");
+        const resultaat = $("resultaat");
+
+        if (v.ongeldig.length) {
+          meldingen.innerHTML = `<ul class="text-red-700 list-disc pl-5 space-y-1">${v.ongeldig
+            .map((l) => `<li>${l}: gebruik het formaat dd/mm/jjjj.</li>`)
+            .join("")}</ul>`;
+          resultaat.innerHTML = "";
+          return;
+        }
+
+        const r = evaluate(v);
+
+        if (r.missing) {
+          meldingen.innerHTML = `<p class="text-slate-600">Nog in te vullen: ${r.missing.join(", ")}.</p>`;
+          resultaat.innerHTML = "";
+          return;
+        }
+        if (r.errors) {
+          meldingen.innerHTML = `<ul class="text-red-700 list-disc pl-5 space-y-1">${r.errors
+            .map((e) => `<li>${e}</li>`)
+            .join("")}</ul>`;
+          resultaat.innerHTML = "";
+          return;
+        }
+
+        meldingen.innerHTML = `<p class="text-slate-600"></p>`;
+        const schoolMelding = r.opvang
+          ? "Verblijf in een opvang- of asielcentrum is geen criterium in de schooldefinitie."
+          : "";
+        const clbMelding = r.clb.asielJonger18
+          ? "Verblijf in een asielcentrum en jonger dan 18 jaar volstaat voor de CLB-definitie."
+          : r.opvang
+          ? "Verblijf in een asielcentrum is enkel een criterium voor de CLB-definitie bij leerlingen jonger dan 18 jaar."
+          : "";
+
+        resultaat.innerHTML =
+          kaart("Schooldefinitie", "Ieder Kind Taalheld", r.school.ank, r.school.tot, laatstGeldig(v, "school"), r.school.criteria, schoolMelding) +
+          kaart("CLB-definitie", "Centrum leerlingenbegeleiding", r.clb.ank, r.clb.tot, laatstGeldig(v, "clb"), r.clb.criteria, clbMelding);
+      }
+
+      for (const k of DATUMS) {
+        const tekst = $(k);
+        const picker = $(k + "-picker");
+        document.querySelector(`[data-picker="${k}"]`).onclick = () => picker.showPicker();
+        picker.addEventListener("change", () => {
+          tekst.value = picker.value ? isoNaarNl(picker.value) : "";
+          toon();
+        });
+        tekst.addEventListener("input", () => {
+          const iso = nlNaarIso(tekst.value.trim());
+          if (iso) picker.value = iso;
+        });
+      }
+
+      $("form").addEventListener("input", toon);
+      toon();
+    </script>
+  </body>
+</html>
