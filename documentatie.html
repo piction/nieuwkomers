@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documentatie – anderstalige nieuwkomer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-stone-50 text-slate-900 font-sans">
+    <main class="max-w-3xl mx-auto px-6 py-12 space-y-12 text-sm leading-relaxed">
+
+      <header class="space-y-2">
+        <h1 class="text-2xl font-semibold">Documentatie: anderstalige nieuwkomer (ANK)</h1>
+        <p class="text-slate-600">
+          Beschrijft welke regels de app gebruikt om te bepalen of een leerling volgens de schooldefinitie (Ieder Kind Taalheld) en/of de CLB-definitie als anderstalige nieuwkomer geldt, hoe de geldigheidsdatums berekend worden, en welke keuzes daarin gemaakt zijn.
+        </p>
+      </header>
+
+      <!-- Inhoudstafel -->
+      <nav class="bg-white rounded-lg border border-stone-200 p-6 space-y-2">
+        <h2 class="font-semibold">Inhoud</h2>
+        <ol class="list-decimal pl-5 space-y-1">
+          <li><a class="underline" href="#invoer">Invoer</a></li>
+          <li><a class="underline" href="#validatie">Validatie</a></li>
+          <li><a class="underline" href="#school">Schooldefinitie</a></li>
+          <li><a class="underline" href="#clb">CLB-definitie</a></li>
+          <li><a class="underline" href="#geldigheid">Geldigheidsdatums</a></li>
+          <li><a class="underline" href="#voorbeelden">Uitgewerkte voorbeelden</a></li>
+          <li><a class="underline" href="#aannames">Aannames en open punten</a></li>
+        </ol>
+      </nav>
+
+      <!-- 1. Invoer -->
+      <section id="invoer" class="space-y-4">
+        <h2 class="text-xl font-semibold">1. Invoer</h2>
+        <p>Alle datums worden ingevoerd als dd/mm/jjjj. Een datumveld kan getypt of via de kalenderknop gekozen worden.</p>
+        <table class="w-full bg-white border border-stone-200 rounded-lg overflow-hidden">
+          <thead class="bg-stone-100 text-left">
+            <tr><th class="p-3">Veld</th><th class="p-3">Type</th><th class="p-3">Gebruik</th></tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200">
+            <tr><td class="p-3">Geboortedatum</td><td class="p-3">datum, verplicht</td><td class="p-3">Leeftijd op de peildatum en op 1 januari van het eindjaar van het schooljaar</td></tr>
+            <tr><td class="p-3">In België sinds</td><td class="p-3">datum, verplicht</td><td class="p-3">Duur van het verblijf in België</td></tr>
+            <tr><td class="p-3">Ingeschreven in Vlaamse school sinds</td><td class="p-3">datum, verplicht</td><td class="p-3">Inschrijving in een Vlaamse school. Er wordt aangenomen dat de inschrijving sindsdien doorliep.</td></tr>
+            <tr><td class="p-3">Thuistaal is niet Nederlands</td><td class="p-3">aanvinkvakje</td><td class="p-3">Niet aangevinkt betekent “nee”</td></tr>
+            <tr><td class="p-3">Beheerst de onderwijstaal onvoldoende</td><td class="p-3">aanvinkvakje</td><td class="p-3">Één vakje voor beide definities. Niet aangevinkt betekent “nee”.</td></tr>
+            <tr><td class="p-3">Verblijft in een opvang- of asielcentrum</td><td class="p-3">aanvinkvakje</td><td class="p-3">Opvang- en asielcentrum worden als één vraag behandeld</td></tr>
+          </tbody>
+        </table>
+        <p>
+          <strong>Peildatum:</strong> altijd de datum van vandaag. De peildatum is geen invoerveld.
+          Alle berekeningen gebruiken deze datum als “nu”.
+        </p>
+        <p>
+          <strong>Schooljaar:</strong> een schooljaar loopt van 1 september tot en met 30 juni. Het startjaar is het jaar waarin september valt.
+          Voor 8 december 2026 is het lopende schooljaar 2026–2027.
+        </p>
+      </section>
+
+      <!-- 2. Validatie -->
+      <section id="validatie" class="space-y-4">
+        <h2 class="text-xl font-semibold">2. Validatie</h2>
+        <p>Een resultaat verschijnt pas als alle datums ingevuld en geldig zijn. Anders gebeurt het volgende:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Ontbrekende datum:</strong> de app toont welke velden nog ingevuld moeten worden. Er is geen resultaat.</li>
+          <li><strong>Ongeldig formaat of ongeldige kalenderdatum</strong> (bv. 31/02/2026): de app toont een melding per veld en geen resultaat.</li>
+          <li><strong>Datum in de toekomst</strong> (vergeleken met vandaag): fout.</li>
+          <li><strong>“In België sinds” vóór de geboortedatum:</strong> fout.</li>
+          <li><strong>“Ingeschreven sinds” vóór de geboortedatum:</strong> fout.</li>
+          <li><strong>“Ingeschreven sinds” vóór “In België sinds”:</strong> fout.</li>
+        </ul>
+      </section>
+
+      <!-- 3. Schooldefinitie -->
+      <section id="school" class="space-y-4">
+        <h2 class="text-xl font-semibold">3. Schooldefinitie (Ieder Kind Taalheld)</h2>
+        <p>
+          Een leerling geldt als anderstalige nieuwkomer volgens de schooldefinitie als <strong>alle vier</strong> onderstaande criteria voldaan zijn.
+        </p>
+        <table class="w-full bg-white border border-stone-200 rounded-lg overflow-hidden">
+          <thead class="bg-stone-100 text-left">
+            <tr><th class="p-3 w-10">#</th><th class="p-3">Criterium</th><th class="p-3">Hoe de app het bepaalt</th></tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200">
+            <tr>
+              <td class="p-3">1</td>
+              <td class="p-3">7 jaar of ouder voor 1 januari van het lopende schooljaar</td>
+              <td class="p-3">Volledige levensjaren op 1 januari van het jaar waarin het lopende schooljaar eindigt, minstens 7. Voor schooljaar 2026–2027 is dat 1 januari 2027.</td>
+            </tr>
+            <tr>
+              <td class="p-3">2</td>
+              <td class="p-3">Thuistaal is niet Nederlands</td>
+              <td class="p-3">Het vakje is aangevinkt.</td>
+            </tr>
+            <tr>
+              <td class="p-3">3</td>
+              <td class="p-3">Niet ingeschreven in een gefinancierde of gesubsidieerde Vlaamse school op de eerste schooldag van februari van één van de twee vorige schooljaren</td>
+              <td class="p-3">
+                Zie hieronder: “Het februari-criterium”.
+              </td>
+            </tr>
+            <tr>
+              <td class="p-3">4</td>
+              <td class="p-3">Beheerst de onderwijstaal onvoldoende</td>
+              <td class="p-3">Het vakje is aangevinkt.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="font-semibold pt-2">Het februari-criterium</h3>
+        <p>
+          Voor het lopende schooljaar, met startjaar <em>S</em>, zijn de twee “vorige schooljaren” de schooljaren die starten in <em>S</em>−1 en <em>S</em>−2.
+          Hun 1 februari valt in <em>S</em> en in <em>S</em>−1. De app benadert de eerste schooldag van februari als 1 februari.
+        </p>
+        <p>
+          Het criterium is voldaan als de leerling op minstens één van die twee februari-data niet ingeschreven was.
+          Omdat de app één inschrijvingsdatum heeft, is de leerling op een februari-datum ingeschreven als de inschrijvingsdatum op of voor die datum valt.
+        </p>
+        <p>
+          <strong>Dit criterium is tijdgebonden.</strong> Het wordt onwaar in het schooljaar na de eerste 1 februari die op of na de inschrijvingsdatum valt.
+          Daarom heeft de schooldefinitie altijd een einddatum: 31 augustus van het jaar dat volgt op die eerste 1 februari.
+        </p>
+      </section>
+
+      <!-- 4. CLB-definitie -->
+      <section id="clb" class="space-y-4">
+        <h2 class="text-xl font-semibold">4. CLB-definitie</h2>
+        <p>
+          Een leerling geldt als anderstalige nieuwkomer volgens de CLB-definitie als <strong>één</strong> van de twee routes geldt.
+        </p>
+
+        <h3 class="font-semibold pt-2">Route A: asielcentrum</h3>
+        <p>
+          De leerling verblijft in een asielcentrum <strong>en</strong> is jonger dan 18 jaar. Dan geldt de leerling ongeacht de andere criteria als ANK.
+          Het verblijf is in de app één vakje “opvang- of asielcentrum”.
+        </p>
+
+        <h3 class="font-semibold pt-2">Route B: alle vijf criteria</h3>
+        <table class="w-full bg-white border border-stone-200 rounded-lg overflow-hidden">
+          <thead class="bg-stone-100 text-left">
+            <tr><th class="p-3 w-10">#</th><th class="p-3">Criterium</th><th class="p-3">Hoe de app het bepaalt</th></tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200">
+            <tr><td class="p-3">1</td><td class="p-3">Thuistaal is niet Nederlands</td><td class="p-3">Het vakje is aangevinkt.</td></tr>
+            <tr><td class="p-3">2</td><td class="p-3">Beheerst de onderwijstaal onvoldoende</td><td class="p-3">Het vakje is aangevinkt.</td></tr>
+            <tr><td class="p-3">3</td><td class="p-3">Minder dan 1 jaar in België</td><td class="p-3">De peildatum ligt vóór “In België sinds” + 12 maanden.</td></tr>
+            <tr><td class="p-3">4</td><td class="p-3">Minder dan 9 maanden ingeschreven in een Nederlandstalige school</td><td class="p-3">De peildatum ligt vóór “Ingeschreven sinds” + 9 maanden. De app gebruikt de Vlaamse school als invoer.</td></tr>
+            <tr><td class="p-3">5</td><td class="p-3">Leeftijd tot 18 jaar</td><td class="p-3">Minder dan 18 volledige levensjaren op de peildatum.</td></tr>
+          </tbody>
+        </table>
+        <p>Route B geldt als alle vijf criteria voldaan zijn. Een ANK-status via route A telt ook als route B niet geldt.</p>
+      </section>
+
+      <!-- 5. Geldigheidsdatums -->
+      <section id="geldigheid" class="space-y-4">
+        <h2 class="text-xl font-semibold">5. Geldigheidsdatums</h2>
+        <p>Bij een ANK-resultaat toont de app tot wanneer de leerling nog voldoet. Bij geen ANK toont de app de laatste dag waarop dat wel zo was.</p>
+
+        <h3 class="font-semibold pt-2">Geldig tot (ANK)</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>Schooldefinitie:</strong> 31 augustus van het jaar na de eerste 1 februari die op of na de inschrijvingsdatum valt.
+            Die datum is de laatste dag waarop het februari-criterium nog geldt.
+          </li>
+          <li>
+            <strong>CLB-definitie, route A:</strong> de dag vóór de 18e verjaardag.
+          </li>
+          <li>
+            <strong>CLB-definitie, route B:</strong> de vroegste van drie datums: de dag vóór “In België sinds” + 12 maanden, de dag vóór “Ingeschreven sinds” + 9 maanden, en de dag vóór de 18e verjaardag.
+          </li>
+        </ul>
+        <p>De einddatum is inclusief: de datum zelf telt nog mee.</p>
+
+        <h3 class="font-semibold pt-2">Laatst geldig op (geen ANK)</h3>
+        <p>
+          De app loopt dag voor dag terug vanaf de peildatum en stopt bij de eerste dag waarop de definitie gold.
+          De zoektocht gaat niet verder terug dan de datum van inschrijving in de Vlaamse school.
+          Als er geen zo’n dag is, toont de app “Nooit geldig geweest”.
+        </p>
+        <p>
+          <strong>Let op:</strong> het terugzoeken gebruikt de huidige invoer (thuistaal, onderwijstaal, opvang en datums).
+          Als die in het verleden anders waren, klopt het resultaat niet.
+        </p>
+      </section>
+
+      <!-- 6. Voorbeelden -->
+      <section id="voorbeelden" class="space-y-4">
+        <h2 class="text-xl font-semibold">6. Uitgewerkte voorbeelden</h2>
+        <p>Peildatum: 8 december 2026. Alle drie kenmerken zijn aangevinkt, tenzij anders vermeld.</p>
+
+        <div class="space-y-3">
+          <h3 class="font-semibold">Voorbeeld A: ANK volgens beide definities</h3>
+          <p>
+            Geboren 01/05/2015. In België sinds 01/06/2026. Ingeschreven in Vlaamse school sinds 01/06/2026.
+          </p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Schooldefinitie: geldig tot en met <strong>31/08/2028</strong>.</li>
+            <li>CLB-definitie: geldig tot en met <strong>28/02/2027</strong>, de dag vóór “Ingeschreven sinds” + 9 maanden.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-semibold">Voorbeeld B: niet meer ANK volgens het CLB</h3>
+          <p>
+            Geboren 01/05/2015. In België sinds 01/01/2025. Ingeschreven in Vlaamse school sinds 01/01/2025.
+          </p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>CLB-definitie: niet geldig. Laatst geldig op <strong>30/09/2025</strong>, de dag vóór “Ingeschreven sinds” + 9 maanden.</li>
+            <li>Schooldefinitie: niet geldig. Laatst geldig op <strong>31/08/2026</strong>, het einde van het schooljaar waarin het februari-criterium nog gold.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-semibold">Voorbeeld C: asielcentrum jonger dan 18</h3>
+          <p>
+            Geboren 01/01/2016. Verblijft in een asielcentrum. Overige velden zoals bij voorbeeld A.
+          </p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>CLB-definitie: ANK via route A, geldig tot en met <strong>31/12/2033</strong>, de dag vóór de 18e verjaardag.</li>
+            <li>Schooldefinitie: het asielverblijf is geen criterium. De melding staat erbij.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 7. Aannames -->
+      <section id="aannames" class="space-y-4">
+        <h2 class="text-xl font-semibold">7. Aannames en open punten</h2>
+
+        <h3 class="font-semibold pt-2">Aannames die de app maakt</h3>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Een inschrijving in een Vlaamse school loopt door vanaf de ingevulde datum. Onderbrekingen of schoolwisselingen worden niet vastgelegd.</li>
+          <li>De eerste schooldag van februari wordt als 1 februari genomen.</li>
+          <li>Alle leeftijdsgrenzen worden berekend met volledige levensjaren. “Jonger dan 18” betekent minder dan 18 volledige jaren.</li>
+          <li>De laatste dag van een einddatum telt mee (inclusief).</li>
+          <li>Alle velden blijven gelijk. De app voorspelt niet wanneer een criterium verandert door een nieuwe invoer.</li>
+          <li>Het opvang- en het asielcentrum worden als één vraag behandeld.</li>
+        </ul>
+
+        <h3 class="font-semibold pt-2">Open punten</h3>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>
+            <strong>“7 jaar of ouder”:</strong> de app gebruikt 7 volle jaren of meer. In de specificatie stond “strikt” bij alle leeftijdsgrenzen. Dat is hier niet van toepassing gemaakt.
+          </li>
+          <li>
+            <strong>Vlaamse school in de CLB-definitie:</strong> de CLB-definitie spreekt over een Nederlandstalige school. De app gebruikt het veld “Vlaamse school” voor beide definities.
+          </li>
+          <li>
+            <strong>Eerste schooldag van februari:</strong> de app gebruikt 1 februari. Bij een andere datum kan de einddatum van de schooldefinitie één schooldag afwijken.
+          </li>
+        </ul>
+      </section>
+
+      <footer class="text-xs text-slate-500 border-t border-stone-200 pt-6">
+        Deze documentatie beschrijft de regels zoals de app ze toepast. Het is geen juridisch advies. Raadpleeg bij twijfel de school of het CLB.
+      </footer>
+    </main>
+  </body>
+</html>
